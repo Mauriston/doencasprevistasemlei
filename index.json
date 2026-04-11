@@ -1,0 +1,310 @@
+{
+    "Alienação Mental": {
+        "definicao": "todo caso de distúrbio mental ou neuromental grave e persistente, no qual, esgotados os meios habituais de tratamento, haja alteração completa ou considerável da personalidade, comprometendo gravemente os juízos de valor e realidade, destruindo a autodeterminação e do pragmatismo e tornando o indivíduo total e permanentemente inválido para qualquer trabalho.",
+        "criterios_necessarios": [
+            {
+                "diagnostico": "Qualquer",
+                "criterio": "Seja enfermidade mental ou neuromental"
+            },
+            {
+                "diagnostico": "Qualquer",
+                "criterio": "Seja grave e persistente"
+            },
+            {
+                "diagnostico": "Qualquer",
+                "criterio": "Seja refratária aos meios habituais de tratamento"
+            },
+            {
+                "diagnostico": "Qualquer",
+                "criterio": "Provoque alteração completa ou considerável da personalidade"
+            },
+            {
+                "diagnostico": "Qualquer",
+                "criterio": "Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo"
+            },
+            {
+                "diagnostico": "Qualquer",
+                "criterio": "Torne o indivíduo total e permanentemente inválido para qualquer trabalho"
+            },
+            {
+                "diagnostico": "Qualquer",
+                "criterio": "Haver um nexo sintomático entre o quadro psíquico e a personalidade do indivíduo"
+            },
+            {
+                "diagnostico": "Demência",
+                "criterio": "Provoque alteração completa ou considerável da personalidade"
+            },
+            {
+                "diagnostico": "Demência",
+                "criterio": "Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo"
+            },
+            {
+                "diagnostico": "Demência",
+                "criterio": "Torne o indivíduo total e permanentemente inválido para qualquer trabalho"
+            },
+            {
+                "diagnostico": "Esquizofrenia",
+                "criterio": "Provoque alteração completa ou considerável da personalidade"
+            },
+            {
+                "diagnostico": "Esquizofrenia",
+                "criterio": "Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo"
+            },
+            {
+                "diagnostico": "Esquizofrenia",
+                "criterio": "Torne o indivíduo total e permanentemente inválido para qualquer trabalho"
+            },
+            {
+                "diagnostico": "Transtorno delirante persistente",
+                "criterio": "Provoque alteração completa ou considerável da personalidade"
+            },
+            {
+                "diagnostico": "Transtorno delirante persistente",
+                "criterio": "Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo"
+            },
+            {
+                "diagnostico": "Transtorno delirante persistente",
+                "criterio": "Torne o indivíduo total e permanentemente inválido para qualquer trabalho"
+            },
+            {
+                "diagnostico": "Retardo mental profundo ou grave.",
+                "criterio": "Provoque alteração completa ou considerável da personalidade"
+            },
+            {
+                "diagnostico": "Retardo mental profundo ou grave.",
+                "criterio": "Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo"
+            },
+            {
+                "diagnostico": "Retardo mental profundo ou grave.",
+                "criterio": "Torne o indivíduo total e permanentemente inválido para qualquer trabalho"
+            },
+            {
+                "diagnostico": "Transtorno de personalidade e do comportamento devido à doença, lesão ou disfunção\ncerebral",
+                "criterio": "Seja grave e persistente"
+            },
+            {
+                "diagnostico": "Transtorno de personalidade e do comportamento devido à doença, lesão ou disfunção\ncerebral",
+                "criterio": "Seja refratária aos meios habituais de tratamento"
+            },
+            {
+                "diagnostico": "Retardo mental moderado",
+                "criterio": "Atraso acentuado no desenvolvimento na infância"
+            },
+            {
+                "diagnostico": "Retardo mental moderado",
+                "criterio": "Mínimo grau de independência quanto aos cuidados pessoais"
+            },
+            {
+                "diagnostico": "Retardo mental moderado",
+                "criterio": "mínimo grau de comunicação social e habilidade acadêmica"
+            },
+            {
+                "diagnostico": "Transtorno afetivo bipolar grave com sintomas psicóticos ou transtorno depressivo recorrente grave com sintomas psicóticos",
+                "criterio": "Seja grave e persistente"
+            },
+            {
+                "diagnostico": "Transtorno afetivo bipolar grave com sintomas psicóticos ou transtorno depressivo recorrente grave com sintomas psicóticos",
+                "criterio": "Seja refratária aos meios habituais de tratamento"
+            },
+            {
+                "diagnostico": "Transtornos mentais e comportamentais devido ao uso de substância psicoativa",
+                "criterio": "Presença de sintomas psicóticos,"
+            },
+            {
+                "diagnostico": "Transtornos mentais e comportamentais devido ao uso de substância psicoativa",
+                "criterio": "Comprometimento grave e irreversível de personalidade"
+            },
+            {
+                "diagnostico": "Casos graves de epilepsia",
+                "criterio": "Predominância de sintomas de demenciação"
+            },
+            {
+                "diagnostico": "Casos graves de epilepsia",
+                "criterio": "Resistência terapêutica ou elevada frequência de surtos psicóticos"
+            },
+            {
+                "diagnostico": "Autismo infantil e atípico",
+                "criterio": "Próprio diagnóstico"
+            },
+            {
+                "diagnostico": "Síndrome de Rett.",
+                "criterio": "Próprio diagnóstico"
+            }
+        ],
+        "documentos_requeridos": [
+            "Laudo médico de especialista em neurologia, psiquiatria e/ou geriatria",
+            "Diagnóstico atual e data do início do acompanhamento (dd/mm/aaaa)",
+            "Exame clínico da primeira consulta",
+            "Relato da evolução e tratamento da doença",
+            "Exames de imagem originais ou autenticados (TC, RM) para demência",
+            "Escala de Avaliação Clínica de Demência (CDR)",
+            "Certidão de Curatela (se o paciente for curatelado)"
+        ]
+    },
+    "Cardiopatia Grave": {
+        "definicao": "São consideradas cardiopatias graves, as doenças cardiovasculares agudas ou crônicas que\nacarretam, de modo irreversível, em maior ou menor período de tempo, a perda da capacidade física e\nfuncional do coração, ultrapassando os limites de eficiência dos mecanismos de compensação,\ndeterminando incapacidade permanente para todo e qualquer trabalho ou o risco de morte prematura,\nnão obstante o tratamento clínico ou cirúrgico adequado.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Relatório médico com data do início do acompanhamento e terapêutica",
+            "Ecocardiogramas",
+            "Testes ergométricos (teste de esforço)",
+            "Cintilografias miocárdicas",
+            "Cateterismos cardíacos",
+            "Holter",
+            "Exames de função cardiológica pós-cirúrgicos (se aplicável)"
+        ]
+    },
+    "Cegueira": {
+        "definicao": "A Cegueira ou amaurose é um estado patológico no qual a acuidade visual de um olho (monocular) ou de ambos os olhos é igual a zero (CID H54.0), sem percepção luminosa, após esgotados os recursos de correção óptica.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Laudo oftalmológico completo atual e da época do diagnóstico",
+            "Acuidade visual da época do diagnóstico",
+            "Evolução da doença e procedimentos cirúrgicos realizados",
+            "Atestado de esgotamento de recursos terapêuticos (se aplicável)"
+        ]
+    },
+    "Contaminação por Radiação": {
+        "definicao": null,
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Atestado de Origem ou Inquérito Sanitário de Origem",
+            "Laudos do serviço especializado com data do diagnóstico",
+            "Exames subsidiários realizados",
+            "Sequelas definitivas e segmentos corporais atingidos"
+        ]
+    },
+    "Doença de Parkinson": {
+        "definicao": null,
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Relatório médico de especialista em neurologia e/ou geriatria",
+            "Diagnóstico e data de início do acompanhamento (dd/mm/aaaa)",
+            "Exame clínico à época e tratamento instituído",
+            "Evolução e data de observação de maior gravidade (dd/mm/aaaa)"
+        ]
+    },
+    "Esclerose Múltipla (EM)": {
+        "definicao": null,
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Relatório ou atestado do médico assistente ou serviço de Neurologia",
+            "Data do início do acompanhamento (dd/mm/aaaa)",
+            "Grau de incapacidade pela escala EDSS no início",
+            "Situação atual na escala EDSS",
+            "Exames complementares de suporte ao diagnóstico definitivo",
+            "Relação de medicações em uso"
+        ]
+    },
+    "Espondilite Anquilosante (EA)": {
+        "definicao": "A Espondilite Anquilosante, inadequadamente denominada de espondiloartrose anquilosante nos textos legais, é uma doença inflamatória de etiologia desconhecida, que afeta principalmente as articulações sacroilíacas, interapofisárias e costovertebrais, os discos intervertebrais e o tecido conjuntivo frouxo que circunda os corpos vertebrais, entre estes e os ligamentos da coluna. O processo geralmente se inicia pelas sacroilíacas e, ascensionalmente, atinge a coluna vertebral.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Laudo médico radiológico do comprometimento da coluna vertebral e bacia (articulações sacroilíacas)",
+            "Tomografia computadorizada de articulações sacroilíacas e coluna",
+            "Cintilografia óssea",
+            "Teste sorológico específico HLA-B27"
+        ]
+    },
+    "Estados Avançados de Doença de Paget": {
+        "definicao": "A doença de Paget é uma afecção óssea crônica, caracterizada por deformações ósseas de evolução lenta e progressiva, de etiologia desconhecida, geralmente assintomática e acometendo um só osso ou, menos frequentemente, atingindo várias partes do esqueleto.",
+        "criterios_necessarios": [
+            {
+                "diagnostico": "Osteíte Deformante",
+                "criterio": "Lesões ósseas generalizadas, deformidades ósseas, osteoartrites secundárias, fraturas espontâneas e degeneração maligna (sarcoma osteogênico, fibrossarcoma e sarcoma de células redondas);"
+            },
+            {
+                "diagnostico": "Osteíte Deformante",
+                "criterio": "Complicações neurológicas e sensoriais: surdez, perturbações olfativas e neuralgias"
+            },
+            {
+                "diagnostico": "Osteíte Deformante",
+                "criterio": "Complicações cardiovasculares: insuficiência cardíaca, arteriosclerose periférica e hipertensãoarterial, comprovadamente relacionadas à patologia."
+            }
+        ],
+        "documentos_requeridos": [
+            "Relatório médico completo informando a data (mm/aaaa) do diagnóstico",
+            "Resultados dos exames elucidatórios que subsidiaram o laudo",
+            "Descrição dos segmentos ósseos acometidos (osteíte deformante)",
+            "Descrição de complicações neurológicas, sensoriais ou cardiovasculares"
+        ]
+    },
+    "Hanseníase": {
+        "definicao": "A hanseníase é uma doença infecto-contagiosa de notificação compulsória, causada pelo Mycobacterium leprae (bacilo de Hansen), de curso crônico, podendo apresentar surtos reacionais\nintercorrentes. Apresenta alta infectividade e baixa patogenicidade, sendo passível de tratamento e cura; a alta por cura é dada após a administração do número de doses preconizado pelo esquema terapêutico, dentro do prazo recomendado. O diagnóstico é essencialmente clínico e epidemiológico, realizado por meio da análise da história e condições de vida do paciente e do exame dermato-neurológico, para identificar lesões ou áreas de pele com alteração de sensibilidade e/ou comprometimento de nervos periféricos (sensitivo motor e/ou autonômico).",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Exame original confirmatório da doença",
+            "Relatório do serviço de saúde com evolução e tempo de tratamento",
+            "Descrição da data de início e término da poliquimioterapia",
+            "Informação sobre atividade da doença ou recidiva",
+            "Detalhamento de sequelas",
+            "Comprovação de alta por cura"
+        ]
+    },
+    "Hepatopatias Graves": {
+        "definicao": null,
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Relatório médico completo com data do início do acompanhamento",
+            "Resultados de exames para classificação de Child-Turgotte-Pugh",
+            "Laudo histopatológico (se submetido a biópsia hepática)",
+            "Quadro clínico da época do diagnóstico"
+        ]
+    },
+    "Nefropatia Grave": {
+        "definicao": "São consideradas nefropatias graves as patologias de evolução aguda, subaguda ou crônica que, de modo irreversível, acarretam insuficiência renal, determinando incapacidade permanente para o trabalho e/ou risco de morte prematura ou que rapidamente evoluírem para o óbito.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Relatório médico com descrição da terapêutica e evolução",
+            "Exames sequenciais de provas de função renal (ureia, creatinina)",
+            "Cintilografias renais",
+            "Ultrassonografias renais",
+            "Exame que determinou o início da terapia dialítica",
+            "Data do início da hemodiálise ou diálise peritoneal"
+        ]
+    },
+    "Neoplasia Maligna": {
+        "definicao": "As neoplasias malignas compreendem um grupo de doenças caracterizadas pelo desenvolvimento incontrolado de células anormais que se disseminam, podendo acometer outros órgãos, a partir de um sítio anatômico primitivo.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Laudos histopatológicos ou anatomopatológicos originais ou autenticados (biópsia e peça cirúrgica)",
+            "Relatório do médico assistente com estadiamento e terapia",
+            "Laudo citológico (se aplicável)",
+            "Exames de imagem (RX, TC, RM, colonoscopia, etc)",
+            "Receitas e relação de medicações em uso",
+            "Data de início e término de terapia adjuvante"
+        ]
+    },
+    "Paralisia Irreversível e Incapacitante": {
+        "definicao": "Entende-se por paralisia a incapacidade de contração voluntária de um músculo ou grupo de músculos, resultante de uma lesão orgânica de natureza destrutiva ou degenerativa, a qual implica interrupção de uma das vias motoras, em qualquer ponto, desde o córtex cerebral até a própria fibra muscular, pela lesão do neurônio motor central ou periférico.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Relatório médico completo com diagnóstico e data da manifestação",
+            "Segmentos corporais acometidos",
+            "Tratamento instituído e sequelas definitivas",
+            "Exames de imagem (TC, RM, etc)"
+        ]
+    },
+    "SIDA/AIDS": {
+        "definicao": "A Síndrome da Imunodeficiência Adquirida (SIDA/Aids) é a manifestação mais grave da\ninfecção pelo vírus da imunodeficiência humana (HIV), caracterizando-se por apresentar uma severa imunodeficiência, manifesta no aparecimento de doenças oportunistas.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Relatório informando doenças oportunísticas e respectivas datas",
+            "Exame inicial (ELISA)",
+            "Exame confirmatório (Western-Blot)",
+            "Exames de linfócitos CD4 e CD8",
+            "Carga viral para HIV",
+            "Informações sobre terapia antirretroviral e falhas esquemáticas"
+        ]
+    },
+    "Tuberculose Ativa": {
+        "definicao": "A tuberculose é uma doença infectocontagiosa causada pelo Mycobacterium tuberculosis, de evolução aguda ou crônica, de notificação compulsória. Pode acometer qualquer órgão, tendo, no entanto, nítida predileção pelo pulmão.",
+        "criterios_necessarios": [],
+        "documentos_requeridos": [
+            "Comprovação do diagnóstico por exames subsidiários (bacteriológico, imagem, etc)",
+            "Declaração médica com medicações e período de tratamento",
+            "Exames de função pulmonar (em caso de sequelas)",
+            "Avaliação funcional do órgão (em tuberculose extrapulmonar)"
+        ]
+    }
+}
