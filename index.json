@@ -11,7 +11,7 @@
       "Certidão de Curatela (se o paciente for curatelado)"
     ],
     "diagnosticos": {
-      "Qualquer": [
+      "Geral": [
         "Seja enfermidade mental ou neuromental",
         "Seja grave e persistente",
         "Seja refratária aos meios habituais de tratamento",
