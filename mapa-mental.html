@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doenças Previstas em Lei — Mapa Mental</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Top bar ── */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 20px;
+    }
+    #topbar h1 { font-size: 15px; font-weight: 700; color: #f1f5f9; flex: 1; }
+    #topbar span { font-size: 12px; color: #94a3b8; }
+    #search {
+      background: #0f172a; border: 1px solid #475569; border-radius: 8px;
+      color: #e2e8f0; padding: 6px 12px; font-size: 13px; width: 220px;
+      outline: none; transition: border-color .2s;
+    }
+    #search:focus { border-color: #6366f1; }
+    #search::placeholder { color: #64748b; }
+    #reset-btn {
+      background: #334155; border: none; border-radius: 8px;
+      color: #94a3b8; padding: 6px 12px; font-size: 12px;
+      cursor: pointer; transition: background .2s;
+    }
+    #reset-btn:hover { background: #475569; }
+
+    /* ── Canvas ── */
+    #canvas-wrap {
+      position: fixed; inset: 0; top: 51px;
+      overflow: hidden; cursor: grab;
+    }
+    #canvas-wrap.dragging { cursor: grabbing; }
+    #canvas {
+      position: absolute; top: 0; left: 0;
+      width: 4000px; height: 3000px;
+      transform-origin: 0 0;
+    }
+
+    /* ── SVG links ── */
+    #links-svg {
+      position: absolute; top: 0; left: 0;
+      width: 4000px; height: 3000px;
+      pointer-events: none; overflow: visible;
+    }
+    .link { fill: none; stroke-width: 1.5; opacity: .45; transition: opacity .3s; }
+    .link.dimmed { opacity: .07; }
+    .link.highlighted { opacity: .9; stroke-width: 2.5; }
+
+    /* ── Nodes ── */
+    .node {
+      position: absolute;
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s, opacity .3s;
+      user-select: none;
+      text-align: center;
+    }
+    .node:hover { transform: scale(1.05); z-index: 10; }
+    .node.dimmed { opacity: .18; }
+    .node.highlighted { z-index: 20; transform: scale(1.08); }
+
+    /* Root */
+    .node-root {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff; font-size: 15px; font-weight: 800;
+      padding: 18px 28px; border-radius: 18px;
+      box-shadow: 0 0 40px rgba(99,102,241,.6);
+      border: 2px solid #818cf8;
+    }
+
+    /* Disease */
+    .node-disease {
+      font-size: 12px; font-weight: 700;
+      border: 1.5px solid;
+      box-shadow: 0 4px 16px rgba(0,0,0,.4);
+      line-height: 1.3;
+      min-width: 110px; max-width: 140px;
+    }
+
+    /* Section (Definição / Documentos / Diagnósticos) */
+    .node-section {
+      font-size: 10.5px; font-weight: 600;
+      border: 1px solid;
+      opacity: .9;
+      min-width: 90px; max-width: 130px;
+    }
+
+    /* Leaf (criteria / documents) */
+    .node-leaf {
+      font-size: 9.5px; font-weight: 400; line-height: 1.35;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      backdrop-filter: blur(4px);
+      max-width: 180px; min-width: 100px;
+      cursor: default;
+      text-align: left;
+    }
+
+    /* Sub-category (diagnostic type) */
+    .node-subcat {
+      font-size: 10px; font-weight: 600;
+      border: 1px solid;
+      min-width: 100px; max-width: 150px;
+    }
+
+    /* ── Tooltip ── */
+    #tooltip {
+      position: fixed; z-index: 200;
+      background: #1e293b; border: 1px solid #475569;
+      border-radius: 10px; padding: 12px 16px;
+      max-width: 320px; font-size: 12px; line-height: 1.6;
+      color: #cbd5e1; pointer-events: none;
+      opacity: 0; transition: opacity .2s;
+      box-shadow: 0 8px 32px rgba(0,0,0,.5);
+    }
+    #tooltip.visible { opacity: 1; }
+    #tooltip strong { color: #f1f5f9; display: block; margin-bottom: 4px; }
+
+    /* ── Detail panel ── */
+    #panel {
+      position: fixed; right: 0; top: 51px; bottom: 0;
+      width: 360px; background: #1e293b;
+      border-left: 1px solid #334155;
+      overflow-y: auto; padding: 24px;
+      transform: translateX(100%); transition: transform .3s;
+      z-index: 50;
+    }
+    #panel.open { transform: translateX(0); }
+    #panel h2 { font-size: 16px; font-weight: 800; color: #f1f5f9; margin-bottom: 8px; }
+    #panel .def { font-size: 12px; color: #94a3b8; line-height: 1.6; margin-bottom: 16px; }
+    #panel h3 { font-size: 12px; font-weight: 700; color: #818cf8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .06em; }
+    #panel ul { list-style: none; margin-bottom: 16px; }
+    #panel ul li { font-size: 12px; color: #cbd5e1; padding: 4px 0 4px 14px; border-left: 2px solid #334155; margin-bottom: 4px; position: relative; line-height: 1.4; }
+    #panel ul li::before { content: '›'; position: absolute; left: 3px; color: #6366f1; }
+    #panel-close {
+      position: absolute; top: 16px; right: 16px;
+      background: #334155; border: none; color: #94a3b8;
+      border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 14px;
+    }
+    #panel-close:hover { background: #475569; }
+
+    /* ── Mini-map ── */
+    #minimap {
+      position: fixed; bottom: 16px; right: 16px;
+      width: 160px; height: 100px;
+      background: #1e293b; border: 1px solid #334155;
+      border-radius: 8px; overflow: hidden; z-index: 80;
+      opacity: .8;
+    }
+    #minimap canvas { width: 100%; height: 100%; }
+
+    /* ── Legend ── */
+    #legend {
+      position: fixed; bottom: 16px; left: 16px;
+      background: #1e293b; border: 1px solid #334155;
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 11px; color: #94a3b8; z-index: 80;
+    }
+    #legend div { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+    #legend div:last-child { margin-bottom: 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Zoom controls */
+    #zoom-ctrl {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      display: flex; align-items: center; gap: 4px; padding: 6px 10px;
+      z-index: 80;
+    }
+    #zoom-ctrl button {
+      background: #334155; border: none; color: #e2e8f0;
+      border-radius: 6px; width: 28px; height: 28px; font-size: 16px;
+      cursor: pointer; transition: background .2s;
+    }
+    #zoom-ctrl button:hover { background: #4f46e5; }
+    #zoom-label { font-size: 12px; color: #94a3b8; min-width: 40px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>Doenças Previstas em Lei — Mapa Mental</h1>
+  <span id="node-count"></span>
+  <input id="search" type="text" placeholder="🔍  Buscar doença ou critério…" />
+  <button id="reset-btn">Resetar visão</button>
+</div>
+
+<div id="canvas-wrap">
+  <div id="canvas">
+    <svg id="links-svg"></svg>
+  </div>
+</div>
+
+<div id="tooltip"></div>
+
+<div id="panel">
+  <button id="panel-close">✕</button>
+  <div id="panel-content"></div>
+</div>
+
+<div id="legend">
+  <div><span class="dot" style="background:#6366f1"></span> Doença</div>
+  <div><span class="dot" style="background:#0891b2"></span> Documentos</div>
+  <div><span class="dot" style="background:#059669"></span> Diagnósticos</div>
+  <div><span class="dot" style="background:#d97706"></span> Critério / Subtipo</div>
+</div>
+
+<div id="zoom-ctrl">
+  <button id="zoom-out">−</button>
+  <span id="zoom-label">100%</span>
+  <button id="zoom-in">+</button>
+  <button id="zoom-fit" style="width:auto;padding:0 8px;font-size:11px;">Ajustar</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────
+const DATA = {"Alienação Mental":{"definicao":"Todo caso de distúrbio mental ou neuromental grave e persistente, no qual, esgotados os meios habituais de tratamento, haja alteração completa ou considerável da personalidade, comprometendo gravemente os juízos de valor e realidade, destruindo a autodeterminação e do pragmatismo e tornando o indivíduo total e permanentemente inválido para qualquer trabalho.","documentos":["Laudo médico de especialista em neurologia, psiquiatria e/ou geriatria","Diagnóstico atual e data do início do acompanhamento (dd/mm/aaaa)","Exame clínico da primeira consulta","Relato da evolução e tratamento da doença","Exames de imagem originais ou autenticados (TC, RM) para demência","Escala de Avaliação Clínica de Demência (CDR)","Certidão de Curatela (se o paciente for curatelado)"],"diagnosticos":{"Geral":["Seja enfermidade mental ou neuromental","Seja grave e persistente","Seja refratária aos meios habituais de tratamento","Provoque alteração completa ou considerável da personalidade","Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo","Torne o indivíduo total e permanentemente inválido para qualquer trabalho","Haver um nexo sintomático entre o quadro psíquico e a personalidade do indivíduo"],"Demência":["Provoque alteração completa ou considerável da personalidade","Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo","Torne o indivíduo total e permanentemente inválido para qualquer trabalho"],"Esquizofrenia":["Provoque alteração completa ou considerável da personalidade","Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo","Torne o indivíduo total e permanentemente inválido para qualquer trabalho"],"Transtorno delirante persistente":["Provoque alteração completa ou considerável da personalidade","Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo","Torne o indivíduo total e permanentemente inválido para qualquer trabalho"],"Retardo mental profundo ou grave":["Provoque alteração completa ou considerável da personalidade","Comprometa gravemente os juízos de valor e realidade, com destruição da autodeterminação e do pragmatismo","Torne o indivíduo total e permanentemente inválido para qualquer trabalho"],"Transtorno de personalidade e do comportamento":["Seja grave e persistente","Seja refratária aos meios habituais de tratamento"],"Retardo mental moderado":["Atraso acentuado no desenvolvimento na infância","Mínimo grau de independência quanto aos cuidados pessoais","Mínimo grau de comunicação social e habilidade acadêmica"],"Transtorno afetivo bipolar ou depressivo recorrente":["Seja grave e persistente","Seja refratária aos meios habituais de tratamento"],"Transtornos devido ao uso de substância psicoativa":["Presença de sintomas psicóticos","Comprometimento grave e irreversível de personalidade"],"Casos graves de epilepsia":["Predominância de sintomas de demenciação","Resistência terapêutica ou elevada frequência de surtos psicóticos"],"Autismo infantil e atípico":["Próprio diagnóstico"],"Síndrome de Rett":["Próprio diagnóstico"]}},"Cardiopatia Grave":{"definicao":"São consideradas cardiopatias graves, as doenças cardiovasculares agudas ou crônicas que acarretam, de modo irreversível, em maior ou menor período de tempo, a perda da capacidade física e funcional do coração, determinando incapacidade permanente para todo e qualquer trabalho ou o risco de morte prematura.","documentos":["Relatório médico com data do início do acompanhamento e terapêutica","Eletrocardiograma (ECG)","Holter","Teste Ergométrico","Ecocardiograma","Ergoespirometria","Teste de Caminhada","Ecocardiograma com Estresse","Radiografia de tórax (mínimo duas incidências)","Cintilografia Miocárdica","Cinecoronarioventriculografia","Angiotomografia computadorizada","Tomografia coronariana computadorizada","Angio-ressonância magnética","Ressonância magnética cardíaca","Exames de função cardiológica pós-cirúrgicos (se aplicável)"],"diagnosticos":{"Cardiopatia Isquêmica - Forma Aguda - SCA S/ SST":["Baixo débito cardíaco","Insuficiência cardíaca aguda","Arritmia ventricular maligna","Disfunção ventricular mecânica em paciente já revascularizado ou sem condições"],"Cardiopatia Isquêmica - Forma Aguda - SCA C/ SST ou BRE novo":["Choque cardiogênico (Killip IV)","Insuficiência cardíaca aguda (Killip II ou III)","Arritmia ventricular maligna","Complicação mecânica do IAM","IAM anterior extenso (V1-V6, D1, AVL)","BAV II grau Mobitz II","BAVT ou distúrbio de condução interventricular","Infarto perioperatório de cirurgia de revascularização","Infarto agudo em indivíduo com infarto prévio de grande extensão"],"Cardiopatia Isquêmica - Forma Crônica (Angina Estável)":["Angina classes III e IV da CCS","Insuficiência cardíaca associada à isquemia aguda","Arritmias ventriculares graves","Zona elétrica inativa no ECG","Alterações isquêmicas de ST-T permanentemente elevado","Distúrbios da condução atrioventricular e intraventricular (QRS >120ms)","Cardiomegalia com índice cardiotorácico superior a 0,5","Limitação da capacidade funcional (<5 MET)","Angina em carga baixa (<5 MET)","Fração de Ejeção (FE) < 0,40","Lesão de tronco de coronária esquerda ≥ 50%","Lesões em três vasos ≥ 70%"],"Cardiopatia Hipertensiva":["Hipertrofia ventricular esquerda detectada por ECG ou Ecocardiograma","Disfunção ventricular esquerda sistólica com fração de ejeção < 0,40","Arritmias complexas","Cardiopatia isquêmica grave associada","Comprometimento de órgãos-alvo (Cérebro, Rins, Artérias, Retina)"],"Miocardiopatias - Hipertróficas":["Indivíduo sintomático (síncope, angina, etc)","Diagnóstico na infância","Hipertrofia moderada ou severa com alterações isquêmicas","Cardiomegalia","Disfunção ventricular esquerda com FE < 40%","Fibrilação atrial ou arritmias","Regurgitação mitral importante","Forma obstrutiva com gradiente ≥ 50 mmHg"],"Miocardiopatias - Dilatadas":["História de fenômenos tromboembólicos sistêmicos","Cardiomegalia importante","Ritmo de galope (B3)","Insuficiência cardíaca classes III e IV","Fração de ejeção ≤ 0,40","Fibrilação atrial ou arritmias","Distúrbios da condução intraventricular"],"Miocardiopatias - Restritivas":["História de fenômenos tromboembólicos","Cardiomegalia acentuada","Insuficiência cardíaca classes III e IV","Envolvimento do ventrículo direito","Fibrose miocárdica acentuada","Regurgitação mitral e/ou tricúspide importante"],"Miocardiopatias - Cardiopatia Chagásica Crônica":["História de síncope e/ou tromboembolismo","Cardiomegalia acentuada","Insuficiência cardíaca classes III e IV","Fibrilação atrial ou arritmias ventriculares","Bloqueio bi ou trifascicular sintomático","Bloqueio atrioventricular total"],"Arritmias Cardíacas":["Arritmias graves resistentes ao tratamento","Episódios tromboembólicos","Disfunção do nó sinusal sintomática","BAV II grau Mobitz II ou BAVT sintomático","Fibrilação atrial com baixa resposta","Taquicardias ventriculares com comprometimento hemodinâmico","Síndrome de preexcitação com alto risco de morte súbita","Portadores de marcapasso definitivo com capacidade funcional limitada"],"Cor Pulmonale Crônico":["Hipóxia cerebral e periférica (baqueteamento digital)","Insuficiência cardíaca direita","Angina de peito classe III a IV ou síncope","Galope ventricular direito (B3)","Gasometria com PO2 < 60 mmHg e PCO2 > 50 mmHg","Pressão sistólica em artéria pulmonar ≥ 60 mmHg","Insuficiência tricúspide importante"],"Cardiopatias Congênitas":["Crises hipoxêmicas ou hemoptises","Insuficiência cardíaca classes III e IV","Arritmias de difícil controle","Anomalias anatômicas graves","Sobrecargas ventriculares com hipocontratilidade"],"Valvopatias":["Insuficiência ou Estenose Mitral/Aórtica avançadas","Fenômenos tromboembólicos ou insuficiência classe III/IV","Alterações ecocardiográficas e hemodinâmicas severas"],"Pericardiopatias e Aortopatias":["Restrição de enchimento ventricular (Pericardite)","Aneurisma de Aorta Torácica > 5,5cm ou compressão","Dissecção aguda e hematoma de aorta"]}},"Cegueira":{"definicao":"A Cegueira ou amaurose é um estado patológico no qual a acuidade visual de um olho (monocular) ou de ambos os olhos é igual a zero, sem percepção luminosa, após esgotados os recursos de correção óptica.","documentos":["Laudo oftalmológico completo atual e da época do diagnóstico","Acuidade visual da época do diagnóstico","Evolução da doença e procedimentos cirúrgicos realizados","Atestado de esgotamento de recursos terapêuticos (se aplicável)"],"diagnosticos":{"Visão subnormal":["20/70 x 20/200","20/200 x 20/400"],"Cegueira Total":["20/400 x 20/1.200 ou 0,02 ou capacidade de contar dedos a 1 metro","20/1.200 ou 0,02 ou capacidade de contar dedos a 1 metro x Percepção de luz","Ausência de Percepção de luz"]}},"Contaminação por Radiação":{"definicao":"Compreende o estado patológico, agudo ou crônico, decorrente da exposição do indivíduo a radiações ionizantes, de origem nuclear ou não, em níveis superiores aos limites estabelecidos em normas específicas, e que acarrete incapacidade definitiva.","documentos":["Atestado de Origem ou Inquérito Sanitário de Origem","Laudos do serviço especializado com data do diagnóstico","Exames subsidiários realizados","Sequelas definitivas e segmentos corporais atingidos"],"diagnosticos":{"Síndrome aguda da radiação":["Quadro hematopoiético: alterações hematológicas provenientes de exposição (0,8 a 1,0 Gy)","Quadro gastrointestinal: alterações da mucosa levando à síndrome disabsortiva (> 7,0 Gy)","Quadro neurovascular: manifestações que conduzem à morte (superiores a 20 Gy)"],"Síndrome cutânea da radiação":["Grau I ou Leve (8,0 a 10,0 Gy): pele seca e pigmentação","Grau II ou Moderada (12,0 a 30,0 Gy): atrofia de pele e úlcera tardia","Grau III ou Grave (30,0 a 50,0 Gy): cicatrizes, fibrose, alterações escleróticas e necrose","Grau IV ou Muito Grave (acima de 50,0 Gy): deformidade e recidiva de úlceras"]}},"Doença de Parkinson":{"definicao":"É uma afecção degenerativa do sistema nervoso central, de caráter progressivo, caracterizada por tremor de repouso, rigidez muscular, bradicinesia e instabilidade postural.","documentos":["Relatório médico de especialista em neurologia e/ou geriatria","Diagnóstico atual e data do início do acompanhamento","Estadiamento da doença pela escala de Hoehn e Yahr","Avaliação funcional pela UPDRS"],"diagnosticos":{"Estágio 3 a 5 (Hoehn e Yahr)":["Instabilidade postural com risco de queda","Dependência parcial ou total para atividades de vida diária","Incapacidade para trabalho"]}},"Esclerose Múltipla (EM)":{"definicao":"Doença inflamatória, autoimune, desmielinizante e neurodegenerativa do SNC, de evolução crônica, com surtos de déficits neurológicos que podem envolver qualquer área do SNC (cérebro, cerebelo, tronco cerebral, medula espinal e nervo óptico).","documentos":["Relatório médico de especialista em neurologia","Diagnóstico atual e data do início do acompanhamento","RM de crânio e coluna com e sem contraste","Potencial evocado e/ou líquor (se disponível)","Avaliação pela escala EDSS"],"diagnosticos":{"EDSS ≥ 6":["Necessita de auxílio para deambulação","Comprometimento funcional significativo de múltiplos sistemas","Incapacidade para trabalho regular"]}},"Espondilite Anquilosante":{"definicao":"Doença inflamatória crônica que acomete primariamente o esqueleto axial (coluna vertebral e articulações sacroilíacas), levando à progressiva rigidez e fusão vertebral.","documentos":["Relatório médico de reumatologista ou ortopedista","Diagnóstico atual e data do início do acompanhamento","Radiografia de bacia e coluna vertebral","Exames laboratoriais (HLA-B27, PCR, VHS)"],"diagnosticos":{"Forma avançada":["Fusão vertebral completa (coluna em bambu)","Anquilose bilateral das sacroilíacas","Comprometimento funcional grave com limitação de movimentos","Incapacidade para trabalho"]}},"Estados Avançados de Doença de Paget":{"definicao":"Doença crônica do metabolismo ósseo, caracterizada por remodelação óssea acelerada e desordenada, resultando em deformidades, fraturas e complicações neurológicas e cardiovasculares.","documentos":["Relatório médico de especialista","Diagnóstico atual e data do início do acompanhamento","Cintilografia óssea","Radiografias dos segmentos ósseos afetados"],"diagnosticos":{"Forma com complicações graves":["Deformidades ósseas incapacitantes","Fraturas patológicas de repetição","Complicações neurológicas graves (compressão medular, surdez)","Insuficiência cardíaca de alto débito"]}},"Fibrose Cística":{"definicao":"Doença genética autossômica recessiva que afeta principalmente os pulmões, pâncreas e trato gastrointestinal, causada por mutações no gene CFTR, levando ao acúmulo de secreções espessas nos órgãos afetados.","documentos":["Resultado de teste do suor (cloretos ≥ 60 mEq/L)"],"diagnosticos":{"Próprio diagnóstico":["Diagnóstico confirmado por teste do suor positivo","Identificação de mutações no gene CFTR","Manifestações clínicas características"]}},"Hanseníase":{"definicao":"Doença infectocontagiosa crônica causada pelo Mycobacterium leprae, que acomete principalmente a pele e os nervos periféricos, podendo causar incapacidades físicas permanentes.","documentos":["Laudo de especialista em infectologia ou dermatologia","Diagnóstico atual e data do início do acompanhamento","Baciloscopia e/ou biópsia de pele","Avaliação neurológica e do grau de incapacidade","Teste de Mitsuda (lepromina)"],"diagnosticos":{"Grau I de incapacidade":["Diminuição ou perda de sensibilidade nos olhos, mãos ou pés","Sem deformidade visível"],"Grau II de incapacidade":["Deformidades visíveis nos olhos (lagoftalmo, triquíase)","Deformidades visíveis nas mãos e pés (garras, reabsorção óssea)","Úlceras plantares"]}},"Hepatopatia Grave":{"definicao":"Doença hepática crônica grave caracterizada por comprometimento progressivo e irreversível da função hepática, com manifestações clínicas de insuficiência hepática.","documentos":["Relatório médico de especialista em hepatologia ou gastroenterologia","Diagnóstico atual e data do início do acompanhamento","Exames de função hepática completos","Biópsia hepática (se disponível)"],"diagnosticos":{"Cirrose hepática descompensada":["Ascite refratária","Encefalopatia hepática recorrente","Síndrome hepatorrenal","Hipertensão portal com varizes esofágicas sangrantes"],"Hepatite crônica grave":["Fibrose hepática avançada (F3-F4)","Hipertensão portal","Coagulopatia grave","Hipoalbuminemia grave"],"Insuficiência hepática aguda grave":["Encefalopatia hepática","Coagulopatia grave (INR > 1,5)","Hiperbilirrubinemia grave","Falência de múltiplos órgãos"],"Neoplasia hepática primária":["Carcinoma hepatocelular avançado","Comprometimento de função hepática residual","Inviabilidade de tratamento curativo"]}},"Nefropatia Grave":{"definicao":"Doença renal crônica grave ou insuficiência renal em estágio avançado, com comprometimento progressivo e irreversível da função renal, determinando incapacidade permanente.","documentos":["Relatório médico de especialista em nefrologia","Diagnóstico atual e data do início do acompanhamento","Exames de função renal (creatinina, ureia, TFG)","Exames de imagem (USG renal)"],"diagnosticos":{"Doença renal crônica estágio 4-5":["TFG < 30 mL/min/1,73m²","Manifestações urêmicas","Anemia nefrogênica grave","Distúrbios hidroeletrolíticos graves"],"Insuficiência renal em diálise":["Hemodiálise ou diálise peritoneal","Dependência de terapia renal substitutiva","Complicações da diálise crônica"],"Nefropatia com complicações graves":["Síndrome nefrótica grave refratária","Hipertensão renovascular grave","Anemia grave e osteopatia renal"]}},"Neoplasia Maligna":{"definicao":"Proliferação celular anormal, descontrolada e invasiva, com capacidade de metastatizar para outros órgãos e tecidos, comprometendo a função dos órgãos afetados e determinando risco de vida.","documentos":["Laudo anatomopatológico ou citopatológico","Diagnóstico atual com estadiamento","Tratamento realizado e em curso","Avaliação de capacidade funcional (Karnofsky ou ECOG)"],"diagnosticos":{"Neoplasia maligna em qualquer estágio":["Diagnóstico histológico ou citopatológico confirmado","Qualquer localização primária","Independente do estadiamento ou tratamento em curso"]}},"Paralisia Irreversível e Incapacitante":{"definicao":"Perda permanente e irreversível da função motora de segmento ou segmentos corporais, causada por lesão neurológica central ou periférica, determinando incapacidade para o trabalho.","documentos":["Relatório médico de especialista em neurologia ou ortopedia","Diagnóstico atual e data do início do acompanhamento","Exames de imagem (RM de encéfalo/medula)","Avaliação de capacidade funcional"],"diagnosticos":{"Paralisia com incapacidade permanente":["Paraplegia ou tetraplegia","Hemiplegia com comprometimento funcional grave","Paralisia de membro dominante com perda de função","Irreversibilidade comprovada"]}},"Pênfigo":{"definicao":"Grupo de doenças autoimunes graves da pele e mucosas, caracterizadas pela formação de bolhas intraepidérmicas por acantólise, com comprometimento extenso que pode ser fatal.","documentos":["Laudo dermatológico com biópsia e imunofluorescência"],"diagnosticos":{"Pênfigo vulgar":["Bolhas flácidas em pele e mucosas","Acantólise suprabasal na histologia","Imunofluorescência direta positiva"],"Pênfigo foliáceo":["Bolhas superficiais subcórneas","Acantólise granular na histologia","Comprometimento cutâneo extenso"],"Pênfigo vegetante":["Lesões vegetantes nas dobras","Evolução do pênfigo vulgar","Comprometimento funcional significativo"],"Pênfigo eritematoso":["Lesões eritematosas fotossensíveis","Forma localizada e benigna","Acantólise na camada granulosa"]}},"SIDA/AIDS":{"definicao":"Síndrome de Imunodeficiência Adquirida causada pelo HIV, caracterizada pela depleção progressiva dos linfócitos T CD4+, com consequente imunodeficiência grave e susceptibilidade a infecções oportunistas e neoplasias.","documentos":["Laudo médico de especialista em infectologia ou imunologia","Diagnóstico atual e data do início do acompanhamento","Contagem de linfócitos T CD4+","Carga viral do HIV","Tratamento antirretroviral em curso"],"diagnosticos":{"AIDS definida por critério imunológico":["Linfócitos T CD4+ < 200 células/mm³","Independente de infecções oportunistas"],"AIDS definida por critério clínico":["Presença de doença indicadora de AIDS (pneumocistose, toxoplasmose cerebral, etc)","CD4+ em qualquer nível","Comprometimento funcional grave"],"AIDS com comprometimento grave":["Caquexia ou síndrome consumptiva","Demência associada ao HIV","Neoplasias definidoras de AIDS (sarcoma de Kaposi, linfoma)"]}},"Tuberculose Ativa":{"definicao":"Doença infecciosa causada pelo Mycobacterium tuberculosis, em fase ativa de infecção, com comprometimento pulmonar ou extrapulmonar, determinando incapacidade temporária ou permanente.","documentos":["Laudo médico de especialista em pneumologia ou infectologia","Baciloscopia e/ou cultura de escarro","Exames de imagem (radiografia ou TC de tórax)"],"diagnosticos":{"Tuberculose pulmonar ativa":["Baciloscopia ou cultura positiva para M. tuberculosis","Imagem radiológica compatível","Em tratamento ou resistente ao tratamento padrão"]}}};
+
+// ─────────────────────────────────────────────
+//  LAYOUT ENGINE
+// ─────────────────────────────────────────────
+
+const DISEASES = Object.keys(DATA);
+const N = DISEASES.length;
+
+// Canvas center
+const CX = 2000, CY = 1500;
+
+// Disease colors (hue rotation)
+const diseaseColors = [
+  {bg:'#312e81',border:'#818cf8',text:'#c7d2fe'}, // indigo
+  {bg:'#7f1d1d',border:'#f87171',text:'#fecaca'}, // red
+  {bg:'#14532d',border:'#4ade80',text:'#bbf7d0'}, // green
+  {bg:'#713f12',border:'#fbbf24',text:'#fef3c7'}, // amber
+  {bg:'#1e3a5f',border:'#60a5fa',text:'#bfdbfe'}, // blue
+  {bg:'#4a1d96',border:'#c084fc',text:'#ede9fe'}, // purple
+  {bg:'#134e4a',border:'#2dd4bf',text:'#ccfbf1'}, // teal
+  {bg:'#7c2d12',border:'#fb923c',text:'#fed7aa'}, // orange
+  {bg:'#1e1b4b',border:'#a5b4fc',text:'#e0e7ff'}, // indigo2
+  {bg:'#4d7c0f',border:'#a3e635',text:'#d9f99d'}, // lime
+  {bg:'#831843',border:'#f472b6',text:'#fce7f3'}, // pink
+  {bg:'#164e63',border:'#22d3ee',text:'#cffafe'}, // cyan
+  {bg:'#365314',border:'#84cc16',text:'#ecfccb'}, // yellow-green
+  {bg:'#3b0764',border:'#e879f9',text:'#fae8ff'}, // fuchsia
+  {bg:'#0c4a6e',border:'#38bdf8',text:'#e0f2fe'}, // sky
+  {bg:'#450a0a',border:'#ef4444',text:'#fee2e2'}, // red2
+  {bg:'#1c1917',border:'#a8a29e',text:'#d6d3d1'}, // stone
+];
+
+// Node registry
+let nodes = [];
+let links = [];
+let nodeEls = {}; // id -> DOM element
+let linkEls = {}; // id -> SVG path element
+
+function createNode({ id, label, type, x, y, color, tooltip, diseaseKey }) {
+  const el = document.createElement('div');
+  el.className = `node node-${type}`;
+  el.dataset.id = id;
+  el.dataset.type = type;
+  el.dataset.diseaseKey = diseaseKey || '';
+  el.textContent = label;
+
+  if (color) {
+    if (type === 'disease') {
+      el.style.background = color.bg;
+      el.style.borderColor = color.border;
+      el.style.color = color.text;
+    } else if (type === 'section') {
+      el.style.background = color.bg;
+      el.style.borderColor = color.border;
+      el.style.color = color.text;
+    } else if (type === 'subcat') {
+      el.style.background = color.bg + 'cc';
+      el.style.borderColor = color.border + '88';
+      el.style.color = color.text;
+    }
+  }
+
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.transform = 'translate(-50%, -50%)';
+
+  if (tooltip) el.dataset.tooltip = tooltip;
+
+  nodes.push({ id, x, y, type, diseaseKey, el });
+  nodeEls[id] = el;
+  document.getElementById('canvas').appendChild(el);
+  return el;
+}
+
+function createLink(fromId, toId, color) {
+  const svg = document.getElementById('links-svg');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.classList.add('link');
+  path.style.stroke = color || '#6366f1';
+  path.dataset.from = fromId;
+  path.dataset.to = toId;
+  const id = `${fromId}__${toId}`;
+  path.dataset.id = id;
+  svg.appendChild(path);
+  links.push({ id, from: fromId, to: toId, el: path });
+  linkEls[id] = path;
+  return path;
+}
+
+function getNodeCenter(id) {
+  const n = nodes.find(n => n.id === id);
+  return n ? { x: n.x, y: n.y } : { x: 0, y: 0 };
+}
+
+function bezierPath(x1, y1, x2, y2) {
+  const dx = Math.abs(x2 - x1) * 0.5;
+  return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+}
+
+function updateLinks() {
+  links.forEach(l => {
+    const a = getNodeCenter(l.from);
+    const b = getNodeCenter(l.to);
+    l.el.setAttribute('d', bezierPath(a.x, a.y, b.x, b.y));
+  });
+}
+
+// ─────────────────────────────────────────────
+//  BUILD GRAPH
+// ─────────────────────────────────────────────
+
+// Root node
+createNode({ id: 'root', label: 'Doenças\nPrevistas\nem Lei', type: 'root', x: CX, y: CY, color: null, diseaseKey: null });
+
+const ROOT_RADIUS = 580;
+const DIAG_COLS = 3; // columns for sub-cats of each disease
+
+DISEASES.forEach((disease, di) => {
+  const angle = (di / N) * 2 * Math.PI - Math.PI / 2;
+  const dx = CX + ROOT_RADIUS * Math.cos(angle);
+  const dy = CY + ROOT_RADIUS * Math.sin(angle);
+  const col = diseaseColors[di % diseaseColors.length];
+  const did = `d_${di}`;
+
+  createNode({ id: did, label: disease, type: 'disease', x: dx, y: dy, color: col, diseaseKey: disease });
+  createLink('root', did, col.border);
+
+  const entry = DATA[disease];
+
+  // ── Documentos section ──
+  const DOCS_OFFSET_ANGLE = angle - 0.28;
+  const SECTION_R = 200;
+  const docsId = `${did}_docs`;
+  const docsx = dx + SECTION_R * Math.cos(DOCS_OFFSET_ANGLE);
+  const docsy = dy + SECTION_R * Math.sin(DOCS_OFFSET_ANGLE);
+  createNode({ id: docsId, label: '📄 Documentos', type: 'section',
+    x: docsx, y: docsy,
+    color: { bg: '#0c4a6e', border: '#0891b2', text: '#bae6fd' },
+    diseaseKey: disease
+  });
+  createLink(did, docsId, '#0891b2');
+
+  entry.documentos.forEach((doc, doci) => {
+    const leafAngle = DOCS_OFFSET_ANGLE + (doci - (entry.documentos.length - 1) / 2) * 0.22;
+    const LEAF_R = 160;
+    const lx = docsx + LEAF_R * Math.cos(leafAngle);
+    const ly = docsy + LEAF_R * Math.sin(leafAngle);
+    const lid = `${docsId}_l${doci}`;
+    createNode({ id: lid, label: doc, type: 'leaf', x: lx, y: ly, color: null, diseaseKey: disease });
+    createLink(docsId, lid, '#0891b266');
+  });
+
+  // ── Diagnósticos section ──
+  const DIAG_OFFSET_ANGLE = angle + 0.28;
+  const diagId = `${did}_diag`;
+  const diagx = dx + SECTION_R * Math.cos(DIAG_OFFSET_ANGLE);
+  const diagy = dy + SECTION_R * Math.sin(DIAG_OFFSET_ANGLE);
+  createNode({ id: diagId, label: '🔬 Diagnósticos', type: 'section',
+    x: diagx, y: diagy,
+    color: { bg: '#064e3b', border: '#059669', text: '#a7f3d0' },
+    diseaseKey: disease
+  });
+  createLink(did, diagId, '#059669');
+
+  const diagKeys = Object.keys(entry.diagnosticos);
+  diagKeys.forEach((diagType, dti) => {
+    const subAngle = DIAG_OFFSET_ANGLE + (dti - (diagKeys.length - 1) / 2) * 0.28;
+    const SUB_R = 190;
+    const sx = diagx + SUB_R * Math.cos(subAngle);
+    const sy = diagy + SUB_R * Math.sin(subAngle);
+    const subId = `${diagId}_s${dti}`;
+    createNode({ id: subId, label: diagType, type: 'subcat', x: sx, y: sy,
+      color: { bg: '#78350f', border: '#d97706', text: '#fde68a' }, diseaseKey: disease
+    });
+    createLink(diagId, subId, '#d9780688');
+
+    const criteria = entry.diagnosticos[diagType];
+    criteria.forEach((crit, ci) => {
+      const critAngle = subAngle + (ci - (criteria.length - 1) / 2) * 0.18;
+      const CRIT_R = 170;
+      const cx2 = sx + CRIT_R * Math.cos(critAngle);
+      const cy2 = sy + CRIT_R * Math.sin(critAngle);
+      const cid = `${subId}_c${ci}`;
+      createNode({ id: cid, label: crit, type: 'leaf', x: cx2, y: cy2, color: null, diseaseKey: disease });
+      createLink(subId, cid, '#d9780644');
+    });
+  });
+});
+
+updateLinks();
+
+// Node counts
+document.getElementById('node-count').textContent = `${nodes.length} nós`;
+
+// ─────────────────────────────────────────────
+//  PAN & ZOOM
+// ─────────────────────────────────────────────
+
+const wrap = document.getElementById('canvas-wrap');
+let scale = 0.28, tx = 0, ty = 0;
+let dragging = false, lastMx = 0, lastMy = 0;
+
+function applyTransform() {
+  document.getElementById('canvas').style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  document.getElementById('zoom-label').textContent = Math.round(scale * 100) + '%';
+}
+
+function fitView() {
+  const vw = wrap.clientWidth, vh = wrap.clientHeight;
+  scale = Math.min(vw / 4000, vh / 3000) * 0.9;
+  tx = (vw - 4000 * scale) / 2;
+  ty = (vh - 3000 * scale) / 2;
+  applyTransform();
+}
+fitView();
+
+wrap.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  dragging = true; lastMx = e.clientX; lastMy = e.clientY;
+  wrap.classList.add('dragging');
+});
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  tx += e.clientX - lastMx; ty += e.clientY - lastMy;
+  lastMx = e.clientX; lastMy = e.clientY;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => { dragging = false; wrap.classList.remove('dragging'); });
+
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const rect = wrap.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  tx = mx - (mx - tx) * factor;
+  ty = my - (my - ty) * factor;
+  scale = Math.min(Math.max(scale * factor, 0.05), 3);
+  applyTransform();
+}, { passive: false });
+
+document.getElementById('zoom-in').onclick = () => { scale = Math.min(scale * 1.2, 3); applyTransform(); };
+document.getElementById('zoom-out').onclick = () => { scale = Math.max(scale * 0.83, 0.05); applyTransform(); };
+document.getElementById('zoom-fit').onclick = fitView;
+document.getElementById('reset-btn').onclick = () => { fitView(); clearHighlight(); document.getElementById('search').value = ''; };
+
+// Touch support
+let lastDist = 0, touchPanX = 0, touchPanY = 0;
+wrap.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) { touchPanX = e.touches[0].clientX; touchPanY = e.touches[0].clientY; }
+  if (e.touches.length === 2) lastDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+});
+wrap.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1) {
+    tx += e.touches[0].clientX - touchPanX; ty += e.touches[0].clientY - touchPanY;
+    touchPanX = e.touches[0].clientX; touchPanY = e.touches[0].clientY;
+    applyTransform();
+  }
+  if (e.touches.length === 2) {
+    const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    scale = Math.min(Math.max(scale * dist / lastDist, 0.05), 3);
+    lastDist = dist; applyTransform();
+  }
+}, { passive: false });
+
+// ─────────────────────────────────────────────
+//  HIGHLIGHT / DIM
+// ─────────────────────────────────────────────
+
+function clearHighlight() {
+  nodes.forEach(n => { n.el.classList.remove('dimmed', 'highlighted'); });
+  links.forEach(l => { l.el.classList.remove('dimmed', 'highlighted'); });
+  closePanel();
+}
+
+function highlightDisease(diseaseKey) {
+  nodes.forEach(n => {
+    if (n.id === 'root' || n.diseaseKey === diseaseKey) {
+      n.el.classList.remove('dimmed'); n.el.classList.add('highlighted');
+    } else {
+      n.el.classList.add('dimmed'); n.el.classList.remove('highlighted');
+    }
+  });
+  links.forEach(l => {
+    const fn = nodes.find(n => n.id === l.from);
+    const tn = nodes.find(n => n.id === l.to);
+    const rel = (fn && fn.diseaseKey === diseaseKey) || (tn && tn.diseaseKey === diseaseKey) || l.from === 'root';
+    l.el.classList.toggle('dimmed', !rel);
+    l.el.classList.toggle('highlighted', rel && (fn?.diseaseKey === diseaseKey || tn?.diseaseKey === diseaseKey));
+  });
+}
+
+// ─────────────────────────────────────────────
+//  DETAIL PANEL
+// ─────────────────────────────────────────────
+
+function openPanel(diseaseKey) {
+  const entry = DATA[diseaseKey];
+  if (!entry) return;
+  const pc = document.getElementById('panel-content');
+  let html = `<h2>${diseaseKey}</h2><p class="def">${entry.definicao}</p>`;
+  html += `<h3>Documentos Necessários</h3><ul>`;
+  entry.documentos.forEach(d => { html += `<li>${d}</li>`; });
+  html += '</ul>';
+  html += `<h3>Critérios Diagnósticos</h3>`;
+  Object.entries(entry.diagnosticos).forEach(([tipo, crit]) => {
+    html += `<h3 style="color:#f59e0b;margin-top:12px">${tipo}</h3><ul>`;
+    crit.forEach(c => { html += `<li>${c}</li>`; });
+    html += '</ul>';
+  });
+  pc.innerHTML = html;
+  document.getElementById('panel').classList.add('open');
+}
+
+function closePanel() { document.getElementById('panel').classList.remove('open'); }
+document.getElementById('panel-close').onclick = () => { clearHighlight(); };
+
+// ─────────────────────────────────────────────
+//  NODE INTERACTIONS
+// ─────────────────────────────────────────────
+
+const tooltip = document.getElementById('tooltip');
+
+document.getElementById('canvas').addEventListener('mouseover', e => {
+  const el = e.target.closest('.node');
+  if (!el || el.dataset.type === 'leaf') return;
+  const tip = el.dataset.tooltip;
+  if (!tip) return;
+  tooltip.innerHTML = tip;
+  tooltip.classList.add('visible');
+});
+
+document.getElementById('canvas').addEventListener('mousemove', e => {
+  tooltip.style.left = (e.clientX + 14) + 'px';
+  tooltip.style.top = (e.clientY + 10) + 'px';
+});
+
+document.getElementById('canvas').addEventListener('mouseleave', () => {
+  tooltip.classList.remove('visible');
+});
+
+document.getElementById('canvas').addEventListener('click', e => {
+  const el = e.target.closest('.node');
+  if (!el) { clearHighlight(); return; }
+  const diseaseKey = el.dataset.diseaseKey;
+  const type = el.dataset.type;
+  if (type === 'root') { clearHighlight(); return; }
+  if (diseaseKey) {
+    highlightDisease(diseaseKey);
+    if (type === 'disease') openPanel(diseaseKey);
+  }
+});
+
+// ─────────────────────────────────────────────
+//  SEARCH
+// ─────────────────────────────────────────────
+
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) { clearHighlight(); return; }
+
+  // Find all nodes whose label matches
+  const matched = new Set();
+  nodes.forEach(n => {
+    if (n.el.textContent.toLowerCase().includes(q)) matched.add(n.diseaseKey);
+  });
+
+  if (matched.size === 0) { nodes.forEach(n => n.el.classList.add('dimmed')); return; }
+
+  // Highlight all matched diseases
+  nodes.forEach(n => {
+    if (n.id === 'root' || matched.has(n.diseaseKey)) {
+      n.el.classList.remove('dimmed'); n.el.classList.add('highlighted');
+    } else {
+      n.el.classList.add('dimmed'); n.el.classList.remove('highlighted');
+    }
+  });
+  links.forEach(l => {
+    const fn = nodes.find(n => n.id === l.from);
+    const tn = nodes.find(n => n.id === l.to);
+    const rel = matched.has(fn?.diseaseKey) || matched.has(tn?.diseaseKey);
+    l.el.classList.toggle('dimmed', !rel);
+    l.el.classList.toggle('highlighted', rel);
+  });
+});
+
+// ─────────────────────────────────────────────
+//  ROOT NODE STYLES
+// ─────────────────────────────────────────────
+
+const rootEl = nodeEls['root'];
+rootEl.style.transform = 'translate(-50%,-50%)';
+rootEl.style.whiteSpace = 'pre-line';
+
+// ─────────────────────────────────────────────
+//  KEYBOARD SHORTCUTS
+// ─────────────────────────────────────────────
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') clearHighlight();
+  if (e.key === '+' || e.key === '=') { scale = Math.min(scale * 1.15, 3); applyTransform(); }
+  if (e.key === '-') { scale = Math.max(scale * 0.87, 0.05); applyTransform(); }
+  if (e.key === '0') fitView();
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f') { e.preventDefault(); document.getElementById('search').focus(); }
+});
+</script>
+</body>
+</html>
